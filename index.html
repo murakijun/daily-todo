@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日のやることリスト</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ヘッダー -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="header-left">
+          <div class="date-label" id="dateLabel"></div>
+          <div class="date-nav">
+            <button class="nav-btn" id="prevDay" title="前の日">‹</button>
+            <button class="nav-btn today-btn" id="goToday">今日</button>
+            <button class="nav-btn" id="nextDay" title="次の日">›</button>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="progress-info">
+            <span id="progressText">0 / 0</span>
+            <span class="progress-label">完了</span>
+          </div>
+          <div class="header-progress-bar">
+            <div class="header-progress-fill" id="headerProgressFill"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- クイック追加 -->
+    <div class="add-section">
+      <div class="add-inner">
+        <div class="add-form">
+          <div class="priority-selector" id="prioritySelector">
+            <button class="priority-dot high active" data-priority="high" title="優先度：高"></button>
+            <button class="priority-dot normal" data-priority="normal" title="優先度：中"></button>
+            <button class="priority-dot low" data-priority="low" title="優先度：低"></button>
+          </div>
+          <input
+            type="text"
+            id="quickAdd"
+            class="quick-input"
+            placeholder="やることを入力… (Enterで追加)"
+            autocomplete="off"
+          >
+          <button class="add-btn" id="addBtn">追加</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- メインコンテンツ -->
+    <main class="main">
+      <div class="main-inner">
+
+        <!-- 繰り越し通知バナー -->
+        <div class="carry-notice" id="carryNotice" style="display:none;">
+          <span class="carry-notice-icon">📋</span>
+          <span class="carry-notice-text" id="carryNoticeText"></span>
+          <button class="carry-notice-close" id="carryNoticeClose">✕</button>
+        </div>
+
+        <!-- 保留中タスク（グローバル・毎日表示） -->
+        <section class="task-section hold-section" id="holdSection" style="display:none;">
+          <div class="section-header hold-header">
+            <span class="hold-icon">⏸</span>
+            <span class="section-title hold-title">保留中</span>
+            <span class="section-count hold-count" id="holdCount">0</span>
+            <span class="hold-badge">毎日表示</span>
+            <span class="toggle-icon" id="holdToggleIcon">▾</span>
+          </div>
+          <div class="task-list" id="holdList"></div>
+        </section>
+
+        <!-- 未完了タスク -->
+        <section class="task-section" id="pendingSection">
+          <div class="section-header">
+            <span class="section-title">やること</span>
+            <span class="section-count" id="pendingCount">0</span>
+          </div>
+          <div class="task-list" id="pendingList"></div>
+          <div class="empty-state" id="pendingEmpty" style="display:none;">
+            <div class="empty-icon">✅</div>
+            <p>やることをすべて完了しました！</p>
+          </div>
+        </section>
+
+        <!-- 完了タスク -->
+        <section class="task-section done-section" id="doneSection" style="display:none;">
+          <div class="section-header clickable" id="doneToggle">
+            <span class="section-title done-title">完了済み</span>
+            <span class="section-count done-count" id="doneCount">0</span>
+            <span class="toggle-icon" id="doneToggleIcon">▾</span>
+          </div>
+          <div class="task-list" id="doneList"></div>
+        </section>
+
+        <!-- 全体空状態 -->
+        <div class="all-empty" id="allEmpty">
+          <div class="all-empty-icon">📝</div>
+          <p class="all-empty-text">今日のやることを追加しましょう</p>
+          <p class="all-empty-sub">上の入力欄からタスクを追加できます</p>
+        </div>
+
+        <!-- 振り返りセクション -->
+        <section class="reflection-section" id="reflectionSection">
+          <div class="section-header reflection-header">
+            <div class="reflection-header-left">
+              <span class="reflection-emoji">📔</span>
+              <span class="section-title reflection-title">1日の振り返り</span>
+            </div>
+            <span class="save-indicator" id="saveIndicator" style="display:none;">保存済み ✓</span>
+          </div>
+          <div class="reflection-body">
+            <div class="reflection-prompts">
+              <button class="prompt-chip" data-text="良かったこと：">良かったこと</button>
+              <button class="prompt-chip" data-text="改善点：">改善点</button>
+              <button class="prompt-chip" data-text="明日やること：">明日やること</button>
+            </div>
+            <textarea
+              id="reflectionText"
+              class="reflection-textarea"
+              placeholder="今日一日はどうでしたか？&#10;&#10;例）&#10;・良かったこと&#10;・難しかったこと&#10;・明日に向けて"
+              rows="6"
+            ></textarea>
+            <div class="reflection-footer-row">
+              <span class="reflection-saved-at" id="reflectionSavedAt"></span>
+              <button class="reflection-save-btn" id="saveReflectionBtn">保存する</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- フッターアクション -->
+    <footer class="footer" id="footer" style="display:none;">
+      <div class="footer-inner">
+        <button class="footer-btn clear-btn" id="clearDoneBtn" title="完了済みタスクをすべて削除します">
+          <span>🗑</span> 完了済みを削除
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ダイアログ -->
+  <div class="dialog-overlay" id="dialogOverlay">
+    <div class="dialog">
+      <p class="dialog-text" id="dialogText"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" id="dialogCancel">キャンセル</button>
+        <button class="btn btn-danger" id="dialogConfirm">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
